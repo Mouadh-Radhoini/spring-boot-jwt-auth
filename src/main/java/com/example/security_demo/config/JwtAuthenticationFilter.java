@@ -17,6 +17,8 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
+    private final JwtService jwtService ;
+
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
@@ -25,6 +27,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
 
         final String authorizationHeader = request.getHeader("Authorization");
+        final String jwt ;
+        final String userEmail ;
+        if (authorizationHeader==null || !authorizationHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request,response);
+            return;
+        }
+        jwt =authorizationHeader.substring(7);
+        userEmail =jwtService.extractUserEmail(jwt);
 
     }
 }
